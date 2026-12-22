@@ -111,6 +111,7 @@
 .piece-small .tag { padding: 7px 6px; border-radius: 2px; background: var(--tex-paper), var(--paper); }
 .piece-small .tag-name { font-size: var(--text-xs); }
 .piece-small[aria-pressed='true'] .tag { background: var(--brass-face); color: var(--brass-ink); }
+.piece-small[aria-pressed='true'] .tag-sub { color: inherit; }
 .piece-small[aria-pressed='true'] .tag-name::before { content: '✓ '; }
 .piece-small[aria-pressed='true'] .hung { translate: 0 0; filter: drop-shadow(0 0 9px var(--focus)); }
 .rails-side li:has(.piece-small) .hung-clips { --drop: 0.86; }
@@ -155,6 +156,51 @@
 .photo-print h3 { margin-top: 11px; font: 400 1.1875rem / 1.2 var(--font-plate); }
 .photo-print p { color: #5b5142; font-size: var(--text-xs); }
 .photo-print .row { margin-top: auto; padding-top: 11px; }
+
+/* ---- Fitting room: a paper bag from the shop, and what came out of it ---- */
+.fitting-room { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 34px; align-items: start; }
+.shopping-bag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 58px;
+  padding: 26px 24px 28px;
+  background: linear-gradient(90deg, rgb(60 35 5 / 0.22), transparent 14px, transparent calc(100% - 14px), rgb(60 35 5 / 0.26)), linear-gradient(rgb(255 235 195 / 0.3), transparent 12px), var(--tex-card), color-mix(in srgb, var(--carton), var(--paper) 55%);
+  color: var(--carton-ink);
+  box-shadow: 0 16px 24px var(--shade-deep);
+}
+/* The cord handle */
+.shopping-bag::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 62px);
+  width: 124px;
+  height: 52px;
+  border: 6px solid #cbb78a;
+  border-bottom: 0;
+  border-radius: 62px 62px 0 0;
+  filter: drop-shadow(2px 3px 2px var(--shade));
+}
+.shopping-bag h2 { font: 400 var(--text-xl) / 1.15 var(--font-plate); }
+.shopping-bag .field-label { color: var(--carton-ink); }
+.shopping-bag .field-error { margin-top: 0; }
+.shop-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; width: 100%; }
+.shop-link .field-label { grid-column: 1 / -1; }
+.draft { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.find-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.find-pictures legend { padding: 0; }
+.find-picture { position: relative; aspect-ratio: 3 / 4; padding: 3px; background: var(--photo); box-shadow: 0 1px 3px var(--shade); cursor: pointer; }
+.find-picture img, .find-only { width: 100%; height: 100%; object-fit: contain; }
+.find-only { width: auto; max-width: 100%; height: 240px; padding: 4px; background: var(--photo); box-shadow: 0 1px 3px var(--shade); }
+.find-picture:has(:checked) { outline: 4px solid var(--felt); }
+.find-picture:has(:checked)::after { content: '✓'; position: absolute; right: 0; bottom: 0; padding: 1px 7px; background: var(--felt); color: var(--felt-ink); font-weight: 700; }
+.find-picture:has(:focus-visible) { box-shadow: 0 0 0 7px var(--focus), 0 0 0 10px var(--focus-ring); }
+.chosen { width: auto; max-width: none; margin-top: 26px; }
+.rails-side .chosen + .bay { margin-top: 26px; }
+.note a, .sheet-head a { display: inline-block; padding-block: 11px; margin-block: -11px; color: inherit; font-weight: 700; text-underline-offset: 3px; }
 
 /* ---- Suitcase ---- */
 .suitcase { position: sticky; top: 92px; }
@@ -250,7 +296,7 @@
 .clear-out > .note { flex: 0 1 300px; font-size: 1.125rem; }
 
 @media (max-width: 1180px) {
-  .packing, .dressing-room { grid-template-columns: minmax(0, 1fr); }
+  .packing, .dressing-room, .fitting-room { grid-template-columns: minmax(0, 1fr); }
   .mirror-side, .suitcase { position: static; }
   .mirror { width: min(100%, 440px); }
   .ledge-main { display: none; }

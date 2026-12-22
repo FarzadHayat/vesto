@@ -31,10 +31,11 @@ function conditionRank(g: Garment): number {
 }
 
 export function runAudit(
-  garments: Garment[],
+  all: Garment[],
   measurements: BodyMeasurements | null,
   { sizeChart, occasions }: Pick<Settings, 'sizeChart' | 'occasions'>,
 ): AuditReport {
+  const garments = all.filter((g) => g.owned)
   const totalItems = garments.length
   const totalPieces = garments.reduce((sum, g) => sum + Math.max(1, g.quantity), 0)
   const cleared = garments.filter((g) => g.triageStatus === 'donate' || g.triageStatus === 'toss')
@@ -151,7 +152,7 @@ export interface PendingDecision {
 export function pendingDecisions(garments: Garment[], audit: AuditReport): PendingDecision[] {
   const byId = new Map(garments.map((g) => [g.id, g]))
   const reasons = new Map<string, string[]>()
-  for (const g of garments) if (g.triageStatus === 'undecided') reasons.set(g.id, [])
+  for (const g of garments) if (g.owned && g.triageStatus === 'undecided') reasons.set(g.id, [])
   const add = (id: string, reason: string) => reasons.get(id)?.push(reason)
 
   for (const f of [...audit.wearCandidates, ...audit.sizeOutliers]) add(f.garmentId, f.reason)

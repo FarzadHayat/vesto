@@ -21,13 +21,14 @@ const listTools = () => {
   return [
     {
       name: 'vesto_list_items',
-      description: 'List or search the garments in the wardrobe.',
+      description: 'List or search the garments in the wardrobe. With shopping: the ones being considered but not bought yet.',
       inputSchema: {
         type: 'object',
         properties: {
           category: { type: 'string' },
           occasion,
           q: { type: 'string' },
+          shopping: { type: 'boolean' },
         },
       },
     },
@@ -130,7 +131,7 @@ rl.on('line', (line) => {
     try {
       let data: unknown
       if (name === 'vesto_list_items') {
-        let items = db.listGarments()
+        let items = db.listGarments().filter((g) => g.owned !== (args.shopping === true))
         if (args.category) items = items.filter((g) => g.category === args.category)
         if (args.occasion) items = items.filter((g) => g.occasions.includes(String(args.occasion)))
         if (args.q) {

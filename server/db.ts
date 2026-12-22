@@ -84,6 +84,9 @@ export class VestoDb {
         notes TEXT,
         favorite INTEGER NOT NULL DEFAULT 0,
         wear_count INTEGER NOT NULL DEFAULT 0,
+        owned INTEGER NOT NULL DEFAULT 1,
+        shop_url TEXT,
+        price TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
@@ -146,6 +149,11 @@ export class VestoDb {
         value_json TEXT NOT NULL
       );
     `)
+    // Columns that came later, for a database from before them
+    const columns = new Set(this.db.prepare('PRAGMA table_info(garments)').all().map((c) => c.name))
+    for (const [name, type] of [['owned', 'INTEGER NOT NULL DEFAULT 1'], ['shop_url', 'TEXT'], ['price', 'TEXT']]) {
+      if (!columns.has(name)) this.db.exec(`ALTER TABLE garments ADD COLUMN ${name} ${type}`)
+    }
   }
 
   /** A wardrobe from before there were settings keeps the occasions its clothes are tagged with. */
@@ -261,6 +269,9 @@ export class VestoDb {
       notes: row.notes == null ? null : String(row.notes),
       favorite: Number(row.favorite) === 1,
       wearCount: Number(row.wear_count),
+      owned: Number(row.owned) === 1,
+      shopUrl: row.shop_url == null ? null : String(row.shop_url),
+      price: row.price == null ? null : String(row.price),
       createdAt: String(row.created_at),
       updatedAt: String(row.updated_at),
       photos,
@@ -349,8 +360,8 @@ export class VestoDb {
         color_name, color_hex, secondary_color_hex, pattern, fit, weight,
         breathability, formality, occasions_json, condition, condition_note,
         triage_status, quantity, dimensions_cm, notes, favorite, wear_count,
-        created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        owned, shop_url, price, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       id,
       input.name.trim(),
@@ -376,6 +387,9 @@ export class VestoDb {
       input.notes ?? null,
       input.favorite ? 1 : 0,
       input.wearCount ?? 0,
+      input.owned === false ? 0 : 1,
+      input.shopUrl ?? null,
+      input.price ?? null,
       now,
       now,
     )
@@ -402,14 +416,14 @@ export class VestoDb {
         color_name = ?, color_hex = ?, secondary_color_hex = ?, pattern = ?, fit = ?, weight = ?,
         breathability = ?, formality = ?, occasions_json = ?, condition = ?, condition_note = ?,
         triage_status = ?, quantity = ?, dimensions_cm = ?, notes = ?, favorite = ?, wear_count = ?,
-        updated_at = ?
+        owned = ?, shop_url = ?, price = ?, updated_at = ?
       WHERE id = ?
     `).run(
       merged.name, merged.category, merged.subcategory, merged.brand, merged.size, merged.fabric,
       merged.colorName, merged.colorHex, merged.secondaryColorHex, merged.pattern, merged.fit, merged.weight,
       merged.breathability, merged.formality, JSON.stringify(merged.occasions), merged.condition, merged.conditionNote,
       merged.triageStatus, merged.quantity, merged.dimensionsCm, merged.notes, merged.favorite ? 1 : 0, merged.wearCount,
-      now, id,
+      merged.owned ? 1 : 0, merged.shopUrl, merged.price, now, id,
     )
     return this.getGarment(id)
   }
@@ -417,6 +431,10 @@ export class VestoDb {
   deleteGarment(id: string): boolean {
     return this.transaction(() => {
       this.changes++
+      // Something not bought takes its photos of the wearer along. Without it they would pass for the rest of the look
+      if (this.getGarment(id)?.owned === false) {
+        for (const o of this.listOutfits()) if (o.items.some((i) => i.garmentId === id)) this.deleteOutfit(o.id)
+      }
       this.discardPhotos('garment_id', id)
       return Number(this.db.prepare('DELETE FROM garments WHERE id = ?').run(id).changes) > 0
     })
@@ -591,7 +609,7 @@ export class VestoDb {
     if (!this.getCollection(collectionId)) return null
     return this.transaction(() => {
       if (mode === 'replace') this.db.prepare('DELETE FROM collection_items WHERE collection_id = ?').run(collectionId)
-      const owned = this.db.prepare('SELECT 1 FROM garments WHERE id = ?')
+      const owned = this.db.prepare('SELECT 1 FROM garments WHERE id = ? AND owned = 1')
       const saved = this.db.prepare('SELECT packed, qty_packed, notes FROM collection_items WHERE collection_id = ? AND garment_id = ?')
       const put = this.db.prepare(`
         INSERT INTO collection_items (collection_id, garment_id, packed, qty_packed, notes)

@@ -29,7 +29,7 @@ import { describeLook } from './lib/labels.ts'
 import { defaultTrip } from './lib/trips.ts'
 import { useSetup } from './setup/useSetup.ts'
 
-export type NavTab = 'tryon' | 'library' | 'trips' | 'trim'
+export type NavTab = 'tryon' | 'shop' | 'library' | 'trips' | 'trim'
 
 interface RenderOptions {
   name?: string
@@ -106,7 +106,7 @@ interface VestoState {
   setRecTripId: (id: string | null) => void
   setTripId: (id: string) => void
 
-  updateGarment: (id: string, patch: Partial<Garment>) => Promise<void>
+  updateGarment: (id: string, patch: Partial<Garment>, said?: string) => Promise<void>
   deleteGarment: (id: string) => Promise<void>
   setTriage: (id: string, status: TriageStatus) => Promise<void>
   togglePackItem: (collectionId: string, garmentId: string, packed: boolean, qtyPacked?: number) => Promise<void>
@@ -329,7 +329,7 @@ export const useVestoStore = create<VestoState>((set, get) => ({
     rememberChoice({ trip: tripId })
   },
 
-  async updateGarment(id, patch) {
+  async updateGarment(id, patch, said = 'Saved') {
     const before = get().garments.find((g) => g.id === id)
     if (!before) return
     set({ garments: get().garments.map((g) => (g.id === id ? { ...g, ...patch } : g)) })
@@ -339,7 +339,7 @@ export const useVestoStore = create<VestoState>((set, get) => ({
         garments: get().garments.map((g) => (g.id === id ? data.item : g)),
         audit: data.audit ?? get().audit,
       })
-      showToast(set, 'Saved')
+      showToast(set, said)
     } catch {
       set(undoGarment(before, patch))
       showToast(set, 'Not saved. Try again.')

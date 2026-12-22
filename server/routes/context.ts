@@ -1,14 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import { extname } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { extname, join } from 'node:path'
 import type { Context, MiddlewareHandler } from 'hono'
 import { HTTPException } from 'hono/http-exception'
-import type { PhotoRole } from '../../shared/types.ts'
-import type { Ai } from '../ai/index.ts'
+import type { GarmentPhoto, PhotoRole } from '../../shared/types.ts'
+import { AiError, type Ai, type GarmentDescription } from '../ai/index.ts'
 import type { VestoConfig } from '../config.ts'
 import type { VestoDb } from '../db.ts'
 import type { ImageProcessor } from '../images/process.ts'
 import type { Renderer } from '../render.ts'
 import type { RenderQueue } from '../renderQueue.ts'
+import type { Web } from '../shop/web.ts'
 
 /** What the routes work with. */
 export interface AppContext {
@@ -20,6 +22,8 @@ export interface AppContext {
   images: ImageProcessor
   renderer: Renderer
   renders: RenderQueue
+  /** Opens pages and pictures of shops. */
+  web: Web
   /** In front of every route that takes a photo. */
   turn: MiddlewareHandler
 }
@@ -50,10 +54,14 @@ export async function readObject(c: Context): Promise<Record<string, unknown>> {
 export async function readPhoto(c: Context): Promise<{ photo: Buffer; fields: Record<string, unknown> }> {
   const { file, ...fields } = await c.req.parseBody().catch(() => badRequest('Send the photo as a form with a file field'))
   if (!(file instanceof File)) return badRequest('Send the photo as a form with a file field')
+  return { photo: await photoIn(file), fields }
+}
+
+export async function photoIn(file: File): Promise<Buffer> {
   // Browsers leave the type of a HEIC photo empty, so its extension counts too. The decoder has the final say.
   const isImage = file.type.startsWith('image/') || PHOTO_EXTENSIONS.has(extname(file.name).toLowerCase())
   if (!isImage || file.type === 'image/svg+xml') return badRequest('Only photos can be added')
-  return { photo: Buffer.from(await file.arrayBuffer()), fields }
+  return Buffer.from(await file.arrayBuffer())
 }
 
 /** Each waiting photo stays in memory, so only a few may wait. Turned away before the photo is read. */
@@ -83,4 +91,19 @@ export async function addGarmentPhoto(
   const processed = await images.garmentPhoto(photo, stem, role)
   const { id, photos } = garment()
   return db.addPhoto({ id: `${id}:${stem}`, garmentId: id, file, role, ...processed, sortOrder: photos.length })
+}
+
+/** What AI makes of a photo that was just added. Never fails: a piece without details is still a piece. */
+export async function describeAdded(
+  { ai, db, dataDir }: Pick<AppContext, 'ai' | 'db' | 'dataDir'>,
+  { garmentId, originalUrl }: GarmentPhoto,
+): Promise<{ details: GarmentDescription | null; message?: string }> {
+  if (!ai.describeReady()) return { details: null }
+  try {
+    const { value, notice } = await ai.describeGarment(await readFile(join(dataDir, originalUrl)), db.getSettings().occasions)
+    return { details: value, message: notice ?? undefined }
+  } catch (err) {
+    console.error(`Describing ${garmentId} failed: ${err instanceof Error ? err.message : String(err)}`)
+    return { details: null, message: err instanceof AiError ? err.message : 'The details could not be filled in. Add them yourself.' }
+  }
 }

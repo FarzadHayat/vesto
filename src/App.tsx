@@ -9,6 +9,8 @@ import { AddClothesSheet } from './setup/AddClothesSheet.tsx'
 import { SettingsSheet } from './setup/SettingsSheet.tsx'
 import { SetupFlow } from './setup/SetupFlow.tsx'
 import { useSetup } from './setup/useSetup.ts'
+import { takeShared } from './shop/shared.ts'
+import { ShopView } from './shop/ShopView.tsx'
 import { useVestoStore } from './store.ts'
 import type { NavTab } from './store.ts'
 import { LibraryView } from './views/LibraryView.tsx'
@@ -28,6 +30,12 @@ const NAV: Array<{ id: NavTab; label: string; title: string; icon: ReactNode }> 
     label: 'Try on',
     title: 'Mirror',
     icon: icon(<><rect x="7" y="3" width="10" height="15" rx="5" /><path d="M5 21l2-6M19 21l-2-6M10 9l3-3" /></>),
+  },
+  {
+    id: 'shop',
+    label: 'Shop',
+    title: 'Fitting room',
+    icon: icon(<><path d="M5 8.500h14l1 11.500H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4" /></>),
   },
   {
     id: 'library',
@@ -69,6 +77,7 @@ export function App() {
 
   useEffect(() => {
     void loadCatalog()
+    void takeShared()
   }, [loadCatalog])
 
   useEffect(() => {
@@ -78,6 +87,8 @@ export function App() {
   const current = NAV.find((n) => n.id === tab) ?? NAV[0]
   const empty = loaded && garments.length === 0
   const settingUp = empty && !setupDone
+  // Trips and the fitting room have something to do without clothes, and a find can be tried on by itself
+  const bare = tab === 'tryon' ? empty : (tab === 'library' || tab === 'trim') && !garments.some((g) => g.owned)
   const pieces = audit?.totalPieces ?? garments.length
 
   return (
@@ -121,7 +132,7 @@ export function App() {
       <div className="cabinet">
         <header className="cornice">
           <h1 className="nameplate">{settingUp ? 'Welcome' : current.title}</h1>
-          {tab === 'library' && !empty && (
+          {tab === 'library' && !bare && (
             <input
               type="search"
               className="search-input"
@@ -131,7 +142,7 @@ export function App() {
               onChange={(e) => setSearch(e.target.value)}
             />
           )}
-          {!settingUp && <button type="button" className="btn btn-primary" onClick={() => openAdd()}>Add item</button>}
+          {!settingUp && tab !== 'shop' && <button type="button" className="btn btn-primary" onClick={() => openAdd()}>Add item</button>}
           <button type="button" className="gear" aria-label="Settings" title="Settings" onClick={() => openSettings()}>{GEAR}</button>
         </header>
 
@@ -145,7 +156,7 @@ export function App() {
             <p className="on-lining" role="status">Opening the wardrobe…</p>
           ) : settingUp ? (
             <SetupFlow />
-          ) : empty && tab !== 'trips' ? (
+          ) : bare ? (
             <div className="note">
               <h2>The wardrobe is empty</h2>
               <p>Take a photo of a few pieces you wear a lot. Two tops and one bottom are enough for a first outfit.</p>
@@ -155,6 +166,7 @@ export function App() {
             <>
               {tab === 'library' && <LibraryView />}
               {tab === 'tryon' && <TryOnView />}
+              {tab === 'shop' && <ShopView />}
               {tab === 'trips' && <TripsView />}
               {tab === 'trim' && <TrimView />}
             </>

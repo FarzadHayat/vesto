@@ -67,3 +67,5 @@ export function describeLook(items: OutfitItemRef[], byId: Map<string, Garment>)
   const text = [piece('dress') ?? piece('top') ?? piece('layer'), piece('bottom')].filter(Boolean).join(' with ')
   return text ? text[0].toUpperCase() + text.slice(1) : 'Nothing on yet'
 }
+
+export const shopName = (link: string) => new URL(link).hostname.replace(/^www\./, '')

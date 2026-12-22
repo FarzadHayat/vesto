@@ -1,21 +1,20 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import type { Hono } from 'hono'
 import { parseGarmentPatch } from '../../shared/garments.ts'
 import { CATEGORIES, PHOTO_ROLES, TRIAGE_STATUSES } from '../../shared/types.ts'
 import type { Garment } from '../../shared/types.ts'
-import { AiError } from '../ai/index.ts'
-import { addGarmentPhoto, badRequest, newStem, PHOTO_EXTENSIONS, readObject, readPhoto, valid, type AppContext } from './context.ts'
+import { addGarmentPhoto, badRequest, describeAdded, newStem, PHOTO_EXTENSIONS, readObject, readPhoto, valid, type AppContext } from './context.ts'
 
 export function garmentRoutes(app: Hono, ctx: AppContext) {
-  const { db, ai, dataDir, config, turn } = ctx
+  const { db, config, turn } = ctx
 
   app.get('/api/items', (c) => {
     const { category, occasion } = c.req.query()
     const q = (c.req.query('q') ?? '').trim().toLowerCase()
-    let items = db.listGarments()
+    const shopping = c.req.query('shopping') === 'true'
+    let items = db.listGarments().filter((g) => g.owned !== shopping)
     if (category && category !== 'all') items = items.filter((g) => g.category === category)
     if (occasion) items = items.filter((g) => g.occasions.includes(occasion))
     if (q) {
@@ -88,21 +87,9 @@ export function garmentRoutes(app: Hono, ctx: AppContext) {
     const stem = newStem()
     const added = await addGarmentPhoto(ctx, photo, { stem, role: 'front', file: `${stem}.webp`, garment: () => db.createGarment({ name: 'New item', category }) })
 
-    let described = false
-    let message: string | undefined
-    if (ai.describeReady()) {
-      try {
-        const upright = await readFile(join(dataDir, added.originalUrl))
-        const { value: details, notice } = await ai.describeGarment(upright, db.getSettings().occasions)
-        db.updateGarment(added.garmentId, details)
-        described = true
-        message = notice ?? undefined
-      } catch (err) {
-        console.error(`Describing ${added.garmentId} failed: ${err instanceof Error ? err.message : String(err)}`)
-        message = err instanceof AiError ? err.message : 'The details could not be filled in. Add them yourself.'
-      }
-    }
-    return c.json({ item: db.getGarment(added.garmentId), described, message }, 201)
+    const { details, message } = await describeAdded(ctx, added)
+    if (details) db.updateGarment(added.garmentId, details)
+    return c.json({ item: db.getGarment(added.garmentId), described: details !== null, message }, 201)
   })
 
   // One run at a time. A second request looks again afterwards, so it finds photos that came later and none twice.

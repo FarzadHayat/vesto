@@ -28,11 +28,13 @@ export const api = <T>(path: string, method = 'GET', body?: unknown) =>
     ...(body !== undefined && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   })
 
-export function sendPhoto<T>(method: string, path: string, file: File, fields: Record<string, string> = {}) {
+export function sendForm<T>(method: string, path: string, fields: Record<string, string | File>) {
   const form = new FormData()
   for (const [name, value] of Object.entries(fields)) form.append(name, value)
-  form.append('file', file)
   return request<T>(path, { method, body: form })
 }
+
+export const sendPhoto = <T>(method: string, path: string, file: File, fields: Record<string, string> = {}) =>
+  sendForm<T>(method, path, { ...fields, file })
 
 export const messageOf = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Try again.')

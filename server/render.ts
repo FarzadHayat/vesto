@@ -91,6 +91,9 @@ export function createRenderer({ db, dataDir, ai }: { db: VestoDb; dataDir: stri
     })
     // That took a while: clothes may be gone, and the look it was for may have changed
     const items = req.items.filter((i) => db.getGarment(i.garmentId))
+    if (pieces.some((p) => !p.garment.owned && !db.getGarment(p.garment.id))) {
+      throw new AiError('bad-response', 'You removed a piece while this photo was being made.')
+    }
     if (items.length === 0) throw new AiError('bad-response', 'The clothes for this photo were deleted in the meantime.')
     const finished = { ...req, items }
     const { id } = locate(finished)
@@ -147,6 +150,10 @@ function buildPrompt(
   const body = measurements ? describeBody(measurements) : ''
   if (body) {
     lines.push(`Subject's real measurements: ${body}. Keep these proportions and show how each tagged size would really sit on this body.`)
+  }
+  const sold = pieces.filter((p) => p.reference && (p.garment.shopUrl || !p.garment.owned)).map((p) => p.reference?.name)
+  if (sold.length > 0) {
+    lines.push(`Shop pictures (${sold.join(', ')}) can show a model or other clothes. Take only the named item from them, never the model's face, hair, body, pose or other clothes.`)
   }
   const shoes = pieces.some((p) => p.garment.category === 'footwear') ? '' : ' barefoot or in minimal neutral shoes'
   lines.push(

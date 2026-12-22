@@ -44,7 +44,8 @@ function Piece({ g }: { g: Garment }) {
 }
 
 export function LibraryView() {
-  const garments = useVestoStore((s) => s.garments)
+  const all = useVestoStore((s) => s.garments)
+  const garments = useMemo(() => all.filter((g) => g.owned), [all])
   const search = useVestoStore((s) => s.search)
   const setSearch = useVestoStore((s) => s.setSearch)
   const categoryFilter = useVestoStore((s) => s.categoryFilter)

@@ -19,8 +19,10 @@ import { limitPhotos, MAX_UPLOAD_BYTES, type AppContext } from './routes/context
 import { garmentRoutes } from './routes/garments.ts'
 import { describeForAgents } from './routes/llms.ts'
 import { outfitRoutes } from './routes/outfits.ts'
+import { shopRoutes } from './routes/shop.ts'
 import { settingsRoutes } from './routes/settings.ts'
 import { tripRoutes } from './routes/trips.ts'
+import { fetchPublic, ShopError, type Web } from './shop/web.ts'
 
 const MIME_MAP: Record<string, string> = {
   '.webp': 'image/webp',
@@ -41,6 +43,7 @@ export interface CreateAppOptions {
   ai?: Ai
   images?: ImageProcessor
   renders?: RenderQueue
+  web?: Web
 }
 
 export function createApp(opts: CreateAppOptions) {
@@ -61,6 +64,7 @@ export function createApp(opts: CreateAppOptions) {
     images,
     renderer: createRenderer({ db, dataDir, ai }),
     renders,
+    web: opts.web ?? fetchPublic,
     turn: limitPhotos(),
   }
 
@@ -69,6 +73,7 @@ export function createApp(opts: CreateAppOptions) {
   app.onError((err, c) => {
     if (err instanceof HTTPException) return c.json({ error: err.message }, err.status)
     if (err instanceof UnreadableImageError) return c.json({ error: err.message }, 400)
+    if (err instanceof ShopError) return c.json({ error: err.message }, 422)
     if (err instanceof AiError) return c.json({ error: err.message }, 502)
     if (err instanceof CutoutModelError || err instanceof WorkshopStopped) return c.json({ error: err.message }, 503)
     console.error(err)
@@ -84,6 +89,7 @@ export function createApp(opts: CreateAppOptions) {
   app.get('/api/catalog', (c) => c.json({ ...db.getCatalog(), person: getPerson(dataDir), ai: ai.status() } satisfies CatalogResponse))
   app.get('/api/audit', (c) => c.json({ audit: db.getAudit() }))
   garmentRoutes(app, context)
+  shopRoutes(app, context)
   outfitRoutes(app, context)
   tripRoutes(app, context)
   settingsRoutes(app, context)
