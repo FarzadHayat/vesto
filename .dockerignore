@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+dist
+tmp
+docs
+examples
+tests
+pipeline
+*.log
+*.tsbuildinfo
+**/*.test.ts
+server/images/fixtures

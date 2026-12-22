@@ -1,0 +1,50 @@
+{
+  "name": "vesto",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A self-hosted wardrobe: your clothes, outfits on your own photo, and packing lists for trips.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.24.0",
+  "bin": {
+    "vesto": "./bin/vesto"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "dev:server": "node --watch server/main.ts",
+    "start": "node server/main.ts",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint src server shared tests scripts",
+    "test": "vitest run",
+    "check:ui": "pnpm build && node tests/ui-check.mjs",
+    "mcp": "node server/mcp.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@fontsource/oleo-script": "^5.3.1",
+    "@hono/node-server": "^2.1.11",
+    "heic-decode": "^2.1.0",
+    "hono": "^4.13.23",
+    "onnxruntime-node": "^1.31.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.96.0",
+    "playwright": "1.65.1",
+    "typescript": "~5.8.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

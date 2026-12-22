@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#83522f"/><stop offset="1" stop-color="#3f2314"/></linearGradient>
+    <linearGradient id="rail" x2="0" y2="1"><stop stop-color="#a87a2c"/><stop offset=".3" stop-color="#ffe9ad"/><stop offset=".62" stop-color="#cfa550"/><stop offset="1" stop-color="#7a5719"/></linearGradient>
+    <linearGradient id="v" gradientUnits="userSpaceOnUse" x1="150" y1="190" x2="290" y2="430"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#dccda9"/></linearGradient>
+    <linearGradient id="hook" gradientUnits="userSpaceOnUse" x1="300" y1="80" x2="400" y2="220"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9b6aa"/></linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#wood)"/><path d="M-10 40C140 26 330 54 522 36" stroke="#000" stroke-opacity=".13" stroke-width="5"/><path d="M-10 82C140 92 330 72 522 78" stroke="#000" stroke-opacity=".13" stroke-width="3"/><path d="M-10 206C140 188 330 224 522 202" stroke="#000" stroke-opacity=".13" stroke-width="4"/><path d="M-10 256C140 270 330 242 522 252" stroke="#000" stroke-opacity=".13" stroke-width="6"/><path d="M-10 308C140 288 330 328 522 304" stroke="#000" stroke-opacity=".13" stroke-width="3"/><path d="M-10 360C140 376 330 344 522 356" stroke="#000" stroke-opacity=".13" stroke-width="5"/><path d="M-10 414C140 398 330 430 522 410" stroke="#000" stroke-opacity=".13" stroke-width="4"/><path d="M-10 466C140 478 330 454 522 462" stroke="#000" stroke-opacity=".13" stroke-width="6"/>
+    <g transform="translate(256 256) scale(1.0) translate(-256 -256)">
+      <rect x="-300" y="154" width="1112" height="18" fill="#000" fill-opacity=".28"/>
+      <rect x="-300" y="114" width="1112" height="40" fill="url(#rail)"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M352 218 C366 190 392 172 392 134 A46 46 0 0 0 300 134" stroke="#1c0e06" stroke-opacity=".6" stroke-width="38"/>
+        <path d="M352 218 C366 190 392 172 392 134 A46 46 0 0 0 300 134" stroke="url(#hook)" stroke-width="27"/>
+        <path d="M128 218 L228 408 C233 418 247 418 252 408 L352 218" transform="translate(9 16)" stroke="#000" stroke-opacity=".34" stroke-width="66"/>
+        <path d="M128 218 L228 408 C233 418 247 418 252 408 L352 218" stroke="#1c0e06" stroke-opacity=".55" stroke-width="74"/>
+        <path d="M128 218 L228 408 C233 418 247 418 252 408 L352 218" stroke="url(#v)" stroke-width="65"/>
+        <path d="M128 218 L228 408 C233 418 247 418 252 408 L352 218" transform="translate(-10 -8)" stroke="#fff" stroke-opacity=".55" stroke-width="7"/>
+      </g>
+    </g>
+  </g>
+</svg>

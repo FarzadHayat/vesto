@@ -1,0 +1,23 @@
+# Runs Vesto in the background as your own user, and starts it at login.
+#
+#   1. Put Vesto in ~/vesto, then run "pnpm install" and "pnpm build" there.
+#   2. Save this file as ~/.config/systemd/user/vesto.service
+#   3. systemctl --user daemon-reload && systemctl --user enable --now vesto
+#   4. To keep it running when you are logged out: loginctl enable-linger "$USER"
+#
+# Check the path to node (run "command -v node"). Vesto needs Node 24 or newer.
+[Unit]
+Description=Vesto wardrobe
+After=network.target
+
+[Service]
+WorkingDirectory=%h/vesto
+ExecStart=/usr/bin/node server/main.ts
+# The data folder is ~/.local/share/vesto unless you set VESTO_DATA
+#Environment=VESTO_DATA=%h/vesto-data
+#Environment=VESTO_PORT=4780
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

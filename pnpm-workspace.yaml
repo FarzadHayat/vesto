@@ -1,0 +1,3 @@
+allowBuilds:
+  # Its build step only fetches CUDA; the CPU runtime ships in the package
+  onnxruntime-node: false

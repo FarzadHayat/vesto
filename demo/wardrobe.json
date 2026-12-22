@@ -1,0 +1,744 @@
+{
+  "person": {
+    "file": "person.webp"
+  },
+  "garments": [
+    {
+      "id": "demo-white-tee",
+      "name": "White cotton tee",
+      "category": "tops",
+      "subcategory": "T-shirt",
+      "brand": null,
+      "size": "M",
+      "fabric": "100% cotton",
+      "colorName": "White",
+      "colorHex": "#F4F4F1",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "regular",
+      "weight": "light",
+      "breathability": 4,
+      "formality": 2,
+      "occasions": [
+        "casual",
+        "transit",
+        "lounge"
+      ],
+      "condition": "like-new",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 6,
+      "photos": [
+        {
+          "file": "white-tee.webp",
+          "thumb": "white-tee.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-cream-tee",
+      "name": "Cream cotton tee",
+      "category": "tops",
+      "subcategory": "T-shirt",
+      "brand": null,
+      "size": "M",
+      "fabric": "100% cotton",
+      "colorName": "Cream",
+      "colorHex": "#EDE4D0",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "regular",
+      "weight": "light",
+      "breathability": 4,
+      "formality": 1,
+      "occasions": [
+        "casual",
+        "lounge"
+      ],
+      "condition": "worn",
+      "conditionNote": "Neckline has stretched and the cotton has gone thin.",
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 41,
+      "photos": [
+        {
+          "file": "cream-tee.webp",
+          "thumb": "cream-tee.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-striped-shirt",
+      "name": "Sky striped linen shirt",
+      "category": "tops",
+      "subcategory": "Shirt",
+      "brand": null,
+      "size": "M",
+      "fabric": "100% linen",
+      "colorName": "Sky blue",
+      "colorHex": "#8FB4D6",
+      "secondaryColorHex": "#F6F7F6",
+      "pattern": "striped",
+      "fit": "relaxed",
+      "weight": "light",
+      "breathability": 5,
+      "formality": 3,
+      "occasions": [
+        "casual",
+        "work",
+        "beach",
+        "transit"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": "Sleeves roll up neatly to the elbow.",
+      "favorite": true,
+      "wearCount": 18,
+      "photos": [
+        {
+          "file": "striped-shirt.webp",
+          "thumb": "striped-shirt.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-rust-knit",
+      "name": "Rust ribbed knit",
+      "category": "tops",
+      "subcategory": "Knit top",
+      "brand": null,
+      "size": "S",
+      "fabric": "80% cotton, 20% nylon",
+      "colorName": "Rust",
+      "colorHex": "#9C3A18",
+      "secondaryColorHex": null,
+      "pattern": "textured",
+      "fit": "slim",
+      "weight": "medium",
+      "breathability": 3,
+      "formality": 3,
+      "occasions": [
+        "casual",
+        "work",
+        "night-out",
+        "transit"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 12,
+      "photos": [
+        {
+          "file": "rust-knit.webp",
+          "thumb": "rust-knit.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-dotted-blouse",
+      "name": "Navy dotted blouse",
+      "category": "tops",
+      "subcategory": "Blouse",
+      "brand": null,
+      "size": "M",
+      "fabric": "Viscose crepe",
+      "colorName": "Navy",
+      "colorHex": "#1F2A4A",
+      "secondaryColorHex": "#F3F1EA",
+      "pattern": "polka-dot",
+      "fit": "regular",
+      "weight": "light",
+      "breathability": 4,
+      "formality": 4,
+      "occasions": [
+        "work",
+        "formal",
+        "night-out"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 9,
+      "photos": [
+        {
+          "file": "dotted-blouse.webp",
+          "thumb": "dotted-blouse.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-floral-dress",
+      "name": "Green floral midi dress",
+      "category": "dresses",
+      "subcategory": "Midi dress",
+      "brand": null,
+      "size": "M",
+      "fabric": "100% viscose",
+      "colorName": "Forest green",
+      "colorHex": "#2F5741",
+      "secondaryColorHex": "#E7A48F",
+      "pattern": "floral",
+      "fit": "regular",
+      "weight": "light",
+      "breathability": 4,
+      "formality": 4,
+      "occasions": [
+        "night-out",
+        "formal",
+        "casual",
+        "beach"
+      ],
+      "condition": "like-new",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": "Cool hand wash, dries overnight.",
+      "favorite": true,
+      "wearCount": 5,
+      "photos": [
+        {
+          "file": "floral-dress.webp",
+          "thumb": "floral-dress.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-indigo-jeans",
+      "name": "Straight indigo jeans",
+      "category": "bottoms",
+      "subcategory": "Jeans",
+      "brand": null,
+      "size": "M",
+      "fabric": "99% cotton, 1% elastane",
+      "colorName": "Indigo",
+      "colorHex": "#24304A",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "regular",
+      "weight": "heavy",
+      "breathability": 2,
+      "formality": 2,
+      "occasions": [
+        "casual",
+        "transit",
+        "night-out"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": true,
+      "wearCount": 52,
+      "photos": [
+        {
+          "file": "indigo-jeans.webp",
+          "thumb": "indigo-jeans.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-sand-trousers",
+      "name": "Sand linen trousers",
+      "category": "bottoms",
+      "subcategory": "Wide-leg trousers",
+      "brand": null,
+      "size": "M",
+      "fabric": "55% linen, 45% viscose",
+      "colorName": "Sand",
+      "colorHex": "#CDB894",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "relaxed",
+      "weight": "light",
+      "breathability": 5,
+      "formality": 3,
+      "occasions": [
+        "casual",
+        "work",
+        "beach",
+        "transit"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 14,
+      "photos": [
+        {
+          "file": "sand-trousers.webp",
+          "thumb": "sand-trousers.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-black-trousers",
+      "name": "Black tailored trousers",
+      "category": "bottoms",
+      "subcategory": "Tailored trousers",
+      "brand": null,
+      "size": "M",
+      "fabric": "Wool blend",
+      "colorName": "Black",
+      "colorHex": "#1D1D20",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "slim",
+      "weight": "medium",
+      "breathability": 3,
+      "formality": 4,
+      "occasions": [
+        "work",
+        "formal",
+        "night-out"
+      ],
+      "condition": "like-new",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 11,
+      "photos": [
+        {
+          "file": "black-trousers.webp",
+          "thumb": "black-trousers.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-olive-jacket",
+      "name": "Olive field jacket",
+      "category": "outerwear",
+      "subcategory": "Jacket",
+      "brand": null,
+      "size": "M",
+      "fabric": "Cotton twill",
+      "colorName": "Olive",
+      "colorHex": "#6B6B45",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "regular",
+      "weight": "medium",
+      "breathability": 3,
+      "formality": 2,
+      "occasions": [
+        "casual",
+        "transit"
+      ],
+      "condition": "worn",
+      "conditionNote": "Cuffs are fraying and the color has faded at the shoulders.",
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 63,
+      "photos": [
+        {
+          "file": "olive-jacket.webp",
+          "thumb": "olive-jacket.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-camel-coat",
+      "name": "Camel wool coat",
+      "category": "outerwear",
+      "subcategory": "Coat",
+      "brand": null,
+      "size": "M",
+      "fabric": "70% wool, 30% polyester",
+      "colorName": "Camel",
+      "colorHex": "#B98B56",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "relaxed",
+      "weight": "heavy",
+      "breathability": 2,
+      "formality": 4,
+      "occasions": [
+        "work",
+        "formal",
+        "night-out",
+        "transit"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": "Brush after wearing. Dry clean once a season.",
+      "favorite": false,
+      "wearCount": 20,
+      "photos": [
+        {
+          "file": "camel-coat.webp",
+          "thumb": "camel-coat.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-teal-tank",
+      "name": "Teal training tank",
+      "category": "activewear",
+      "subcategory": "Tank top",
+      "brand": null,
+      "size": "M",
+      "fabric": "88% recycled polyester, 12% elastane",
+      "colorName": "Teal",
+      "colorHex": "#0C7476",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "athletic",
+      "weight": "light",
+      "breathability": 5,
+      "formality": 1,
+      "occasions": [
+        "training"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 27,
+      "photos": [
+        {
+          "file": "teal-tank.webp",
+          "thumb": "teal-tank.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-teal-shorts",
+      "name": "Teal training shorts",
+      "category": "activewear",
+      "subcategory": "Shorts",
+      "brand": null,
+      "size": "M",
+      "fabric": "88% recycled polyester, 12% elastane",
+      "colorName": "Teal",
+      "colorHex": "#0C7476",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "athletic",
+      "weight": "light",
+      "breathability": 5,
+      "formality": 1,
+      "occasions": [
+        "training",
+        "lounge"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 25,
+      "photos": [
+        {
+          "file": "teal-shorts.webp",
+          "thumb": "teal-shorts.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-white-sneakers",
+      "name": "White leather sneakers",
+      "category": "footwear",
+      "subcategory": "Sneakers",
+      "brand": null,
+      "size": "EU 39",
+      "fabric": "Leather, rubber sole",
+      "colorName": "White",
+      "colorHex": "#EFEEEA",
+      "secondaryColorHex": null,
+      "pattern": "solid",
+      "fit": "regular",
+      "weight": "medium",
+      "breathability": 3,
+      "formality": 2,
+      "occasions": [
+        "casual",
+        "work",
+        "transit",
+        "night-out"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": null,
+      "notes": null,
+      "favorite": false,
+      "wearCount": 48,
+      "photos": [
+        {
+          "file": "white-sneakers.webp",
+          "thumb": "white-sneakers.thumb.webp",
+          "role": "front"
+        }
+      ]
+    },
+    {
+      "id": "demo-beach-towel",
+      "name": "Coral striped beach towel",
+      "category": "towels",
+      "subcategory": "Beach towel",
+      "brand": null,
+      "size": null,
+      "fabric": "100% cotton",
+      "colorName": "Coral",
+      "colorHex": "#E07A5F",
+      "secondaryColorHex": "#F7EFE2",
+      "pattern": "striped",
+      "fit": "regular",
+      "weight": "medium",
+      "breathability": 4,
+      "formality": 1,
+      "occasions": [
+        "beach"
+      ],
+      "condition": "good",
+      "conditionNote": null,
+      "quantity": 1,
+      "dimensionsCm": "90 × 170 cm",
+      "notes": null,
+      "favorite": false,
+      "wearCount": 8,
+      "photos": [
+        {
+          "file": "beach-towel.webp",
+          "thumb": "beach-towel.thumb.webp",
+          "role": "front"
+        }
+      ]
+    }
+  ],
+  "outfits": [
+    {
+      "id": "demo-look-gallery",
+      "name": "Gallery afternoon",
+      "occasion": "casual",
+      "weather": "mild",
+      "notes": "Roll the sleeves if it warms up.",
+      "render": "look-gallery.webp",
+      "items": [
+        {
+          "garmentId": "demo-striped-shirt",
+          "slot": "top"
+        },
+        {
+          "garmentId": "demo-indigo-jeans",
+          "slot": "bottom"
+        },
+        {
+          "garmentId": "demo-white-sneakers",
+          "slot": "footwear"
+        }
+      ]
+    },
+    {
+      "id": "demo-look-meeting",
+      "name": "Winter meeting",
+      "occasion": "work",
+      "weather": "cool",
+      "notes": null,
+      "render": "look-meeting.webp",
+      "items": [
+        {
+          "garmentId": "demo-dotted-blouse",
+          "slot": "top",
+          "tucked": true
+        },
+        {
+          "garmentId": "demo-camel-coat",
+          "slot": "layer"
+        },
+        {
+          "garmentId": "demo-black-trousers",
+          "slot": "bottom"
+        },
+        {
+          "garmentId": "demo-white-sneakers",
+          "slot": "footwear"
+        }
+      ]
+    },
+    {
+      "id": "demo-look-dinner",
+      "name": "Garden dinner",
+      "occasion": "night-out",
+      "weather": "hot",
+      "notes": "Take the coat if dinner runs late.",
+      "render": "look-dinner.webp",
+      "items": [
+        {
+          "garmentId": "demo-floral-dress",
+          "slot": "dress"
+        },
+        {
+          "garmentId": "demo-white-sneakers",
+          "slot": "footwear"
+        }
+      ]
+    },
+    {
+      "id": "demo-look-travel",
+      "name": "Morning train",
+      "occasion": "transit",
+      "weather": "mild",
+      "notes": "Comfortable to sit in for hours.",
+      "render": "look-travel.webp",
+      "items": [
+        {
+          "garmentId": "demo-rust-knit",
+          "slot": "top",
+          "tucked": true
+        },
+        {
+          "garmentId": "demo-olive-jacket",
+          "slot": "layer"
+        },
+        {
+          "garmentId": "demo-sand-trousers",
+          "slot": "bottom"
+        },
+        {
+          "garmentId": "demo-white-sneakers",
+          "slot": "footwear"
+        }
+      ]
+    }
+  ],
+  "trip": {
+    "id": "demo-lisbon",
+    "name": "Long weekend in Lisbon",
+    "description": "Four days of tiled streets, viewpoints and one beach afternoon.",
+    "startDate": "2027-04-23",
+    "endDate": "2027-04-26",
+    "location": "Lisbon, Portugal",
+    "gapsNote": "No swimwear yet. Bring a light bag for the beach.",
+    "targets": [
+      {
+        "category": "tops",
+        "target": 4,
+        "label": "Tops"
+      },
+      {
+        "category": "dresses",
+        "target": 1,
+        "label": "Dress"
+      },
+      {
+        "category": "bottoms",
+        "target": 2,
+        "label": "Bottoms"
+      },
+      {
+        "category": "outerwear",
+        "target": 1,
+        "label": "Light jacket"
+      },
+      {
+        "category": "footwear",
+        "target": 1,
+        "label": "Walking shoes"
+      },
+      {
+        "category": "swimwear",
+        "target": 1,
+        "label": "Swimwear"
+      },
+      {
+        "category": "towels",
+        "target": 1,
+        "label": "Beach towel"
+      }
+    ],
+    "items": [
+      {
+        "garmentId": "demo-white-tee",
+        "packed": true,
+        "qtyPacked": 1,
+        "notes": null
+      },
+      {
+        "garmentId": "demo-striped-shirt",
+        "packed": true,
+        "qtyPacked": 1,
+        "notes": null
+      },
+      {
+        "garmentId": "demo-rust-knit",
+        "packed": false,
+        "qtyPacked": 0,
+        "notes": null
+      },
+      {
+        "garmentId": "demo-floral-dress",
+        "packed": true,
+        "qtyPacked": 1,
+        "notes": "For dinner on Saturday"
+      },
+      {
+        "garmentId": "demo-indigo-jeans",
+        "packed": false,
+        "qtyPacked": 0,
+        "notes": null
+      },
+      {
+        "garmentId": "demo-sand-trousers",
+        "packed": true,
+        "qtyPacked": 1,
+        "notes": null
+      },
+      {
+        "garmentId": "demo-olive-jacket",
+        "packed": false,
+        "qtyPacked": 0,
+        "notes": "Wear on the plane"
+      },
+      {
+        "garmentId": "demo-white-sneakers",
+        "packed": false,
+        "qtyPacked": 0,
+        "notes": "Wear on the plane"
+      },
+      {
+        "garmentId": "demo-beach-towel",
+        "packed": false,
+        "qtyPacked": 0,
+        "notes": null
+      }
+    ]
+  }
+}

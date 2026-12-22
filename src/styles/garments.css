@@ -1,0 +1,199 @@
+/* Rails, shelves, drawers, and the clothes in them */
+.filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 22px; margin-bottom: 24px; }
+.buttons-row { display: flex; flex-wrap: wrap; gap: 2px; }
+.shirt-button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.shirt-button span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle at 39% 39%, rgb(0 0 0 / 0.75) 1.7px, transparent 2.3px),
+    radial-gradient(circle at 61% 39%, rgb(0 0 0 / 0.75) 1.7px, transparent 2.3px),
+    radial-gradient(circle at 39% 61%, rgb(0 0 0 / 0.75) 1.7px, transparent 2.3px),
+    radial-gradient(circle at 61% 61%, rgb(0 0 0 / 0.75) 1.7px, transparent 2.3px),
+    radial-gradient(circle, rgb(0 0 0 / 0.18) 44%, rgb(255 255 255 / 0.4) 52%, transparent 62%),
+    linear-gradient(140deg, rgb(255 255 255 / 0.45), transparent 50%, rgb(0 0 0 / 0.35));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 3px 4px var(--shade);
+}
+.shirt-button[aria-pressed='true'] { background: linear-gradient(var(--brass-hi), var(--brass-lo)); box-shadow: 0 0 0 1px var(--brass-ink); }
+@media (pointer: coarse) { .shirt-button { width: 44px; height: 44px; } }
+
+.bay + .bay { margin-top: 34px; }
+.shelf {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 30px;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 7px var(--gutter) 9px;
+  background: linear-gradient(var(--shine), transparent 3px, transparent calc(100% - 5px), var(--shade)), linear-gradient(var(--wood-tint), var(--wood-tint)), var(--tex-wood-h);
+  color: var(--on-wood);
+  box-shadow: 0 1px 0 var(--wood-edge), 0 14px 18px -4px var(--shade);
+}
+.shelf > .btn { margin-left: auto; }
+.shelf-plate { font-size: 1.125rem; }
+.shelf + .filters { margin-top: 24px; }
+
+.rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  row-gap: 30px;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 20px var(--gutter) 0;
+  overflow: clip;
+}
+.rail > li, .sliding-rail > li, .compartments > li { container-type: inline-size; position: relative; display: flex; flex-direction: column; }
+/* Each piece carries its length of rail; the first and last run on into the cabinet walls */
+.rail > li::before {
+  content: '';
+  position: absolute;
+  inset: 5px -40px auto;
+  height: 11px;
+  background: var(--brass-rod);
+}
+/* Its shadow fades out over the 80px it shares with each neighbour, so the overlap adds up to one even shadow */
+.rail > li::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 16px -40px auto;
+  height: 12px;
+  background: linear-gradient(var(--shade), transparent);
+  mask: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+}
+.rail { isolation: isolate; }
+.rail > li:last-child::before, .rail > li:last-child::after { right: -200vw; }
+.rail { --drop: 0.76; }
+.rail-dresses, .rail-bottoms, .rail-towels, .rail-mixed { --drop: 0.92; }
+.rail-activewear { --drop: 0.9; }
+
+.piece {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: center;
+}
+
+.hung { --hook: 44px; position: relative; display: block; width: 100%; height: calc(var(--hook) + 100cqw * 1.24 * var(--drop, 0.8)); }
+.hung > img {
+  position: absolute;
+  top: var(--hook);
+  left: 0;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  translate: calc(var(--shift) * 100%) calc(var(--top) * -100%);
+  transform-origin: 50% calc(var(--top) * 100%);
+  opacity: 0;
+  filter: drop-shadow(0 1px 1px rgb(10 10 5 / 0.35)) drop-shadow(5px 9px 8px rgb(10 14 8 / 0.33));
+  transition: rotate 260ms ease-out, opacity 160ms;
+}
+.hung > img.ready { opacity: 1; }
+.hung .no-photo { position: absolute; inset: 70px 0 auto; font-size: var(--text-xs); }
+.hanger-art { position: absolute; top: 0; left: 50%; width: 100px; translate: -50% 0; overflow: visible; filter: drop-shadow(2px 4px 3px var(--shade)); }
+.hung-hanger > img { top: calc(var(--hook) - 9px); }
+.hung-clips .hanger-art { width: 94px; }
+.clip-bar {
+  position: absolute;
+  top: calc(var(--hook) - 13px);
+  left: 50%;
+  width: calc(var(--waist) * 86cqw);
+  height: 5px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: linear-gradient(#f3f1e8, #8b887e);
+  box-shadow: 0 2px 3px var(--shade);
+}
+.clip-bar i {
+  position: absolute;
+  top: -3px;
+  width: 12px;
+  height: 25px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(90deg, #87847b, #f6f4ec 40%, #9b988e);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.5), inset 0 -6px 0 #3a3833;
+}
+.clip-bar i:first-child { left: 9%; }
+.clip-bar i:last-child { right: 9%; }
+.hung-bar > img { top: 2px; }
+.hung-bar { --hook: 6px; }
+@media (hover: hover) {
+  .piece:hover .hung-hanger > img.ready, .piece:hover .hung-clips > img.ready { rotate: 1.6deg; }
+  .piece:hover .tag { filter: brightness(1.05); }
+}
+
+/* Laid flat: centre the cutout and trim its empty margins */
+.hung-flat { height: 74cqw; }
+.hung-flat > img { inset: 0; height: 100%; aspect-ratio: auto; object-fit: cover; translate: none; }
+
+.tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  width: 100%;
+  max-width: 230px;
+  margin: 12px auto 0;
+  padding: 22px 10px 10px;
+  border-radius: 9px 9px 2px 2px;
+  background:
+    radial-gradient(circle at 50% 11px, var(--wood-edge) 2.5px, var(--brass) 3px 5px, var(--brass-lo) 5.5px, transparent 6px),
+    var(--tex-paper), var(--paper);
+  color: var(--paper-ink);
+  text-align: center;
+  line-height: 1.2;
+  box-shadow: 0 1px 1px var(--shade), 0 6px 9px -3px var(--shade);
+}
+.tag-name { font-size: var(--text-sm); font-weight: 700; text-wrap: balance; }
+.tag-sub::first-letter { text-transform: uppercase; }
+
+.tag-sub { display: block; margin-top: 3px; color: var(--paper-ink-soft); font-size: var(--text-xs); }
+.tag-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 7px; }
+.mark { padding: 1px 7px; border: 1.5px solid currentColor; border-radius: 3px; font-size: var(--text-xs); font-weight: 700; }
+.mark-worn { color: var(--worn); rotate: -2deg; }
+.tag .row { justify-content: center; margin-top: auto; padding-top: 11px; }
+.rail .switch { align-self: center; margin-top: 10px; }
+
+/* A drawer pulled out, seen from above */
+.open-drawer {
+  position: relative;
+  margin-top: 22px;
+  padding: 14px 14px 66px;
+  border-radius: 4px;
+  background: linear-gradient(transparent calc(100% - 54px), var(--wood-edge) calc(100% - 54px) calc(100% - 51px), var(--shine) calc(100% - 51px) calc(100% - 49px), transparent calc(100% - 49px)), linear-gradient(var(--wood-tint), var(--wood-tint)), var(--tex-burl);
+  box-shadow: 0 0 0 1px var(--wood-edge), 0 16px 24px var(--shade-deep);
+}
+.compartments { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 9px; }
+.compartments > li {
+  background: var(--tex-velvet), var(--felt);
+  border-radius: 2px;
+  box-shadow: inset 0 9px 13px var(--shade-deep), inset 0 0 0 1px var(--wood-edge), 0 1px 0 var(--shine);
+}
+.compartments .piece { padding: 8px 9px 11px; }
+.compartments .tag { margin-top: 2px; padding-top: 9px; border-radius: 2px; background: var(--tex-paper), var(--paper); }
+.cup-pull {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 92px;
+  height: 27px;
+  translate: -50% 0;
+  border-radius: 46px 46px 7px 7px;
+  background: linear-gradient(var(--brass-hi), var(--brass) 40%, var(--brass-lo) 88%, #1a0d02 89%);
+  box-shadow: 0 5px 7px var(--shade-deep), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+@media (max-width: 599px) {
+  .rail, .compartments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .open-drawer { padding-inline: 9px; }
+  .rail .switch button { min-width: 44px; padding-inline: 4px; }
+}

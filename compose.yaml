@@ -1,0 +1,18 @@
+# Vesto has no login. This publishes it on this computer only (127.0.0.1).
+# To reach it from other devices, read "Privacy and security" in the README first.
+services:
+  vesto:
+    build: .
+    image: vesto
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VESTO_PORT:-4780}:4780"
+    volumes:
+      - vesto-data:/data
+    environment:
+      # Optional. Taken from your shell when set. You can also save a key in Settings.
+      - GEMINI_API_KEY
+      - OPENAI_API_KEY
+
+volumes:
+  vesto-data:

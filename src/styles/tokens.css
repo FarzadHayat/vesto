@@ -1,0 +1,71 @@
+:root {
+  color-scheme: dark;
+
+  /* A dim room, lit only by the lamp inside the wardrobe */
+  --lining: #42594f;
+  --lining-deep: #24352e;
+  --lamp: rgb(255 214 140 / 0.36);
+  --wood-tint: rgb(14 6 2 / 0.46);
+  --wood-edge: #120904;
+  --on-lining: #f0ead8;
+  --on-wood: #fbeed6;
+
+  --paper: #d9ceb4;
+  --paper-edge: #9c8d6b;
+  --paper-ink: #211910;
+  --paper-ink-soft: #4d402e;
+  --worn: #7a2216;
+
+  --brass-hi: #dcbd74;
+  --brass: #b38b3e;
+  --brass-lo: #6f511b;
+  --brass-ink: #1f1403;
+
+  --felt: #1f4034;
+  --felt-ink: #f1ecdc;
+  --leather: #4a2614;
+  --canvas: #a89c7d;
+  --sheet: #aab1b6;
+  --sheet-ink: #12191d;
+  --carton: #96774d;
+  --carton-ink: #22160a;
+  --photo: #dedbd0;
+
+  --shade: rgb(0 0 0 / 0.5);
+  --shade-deep: rgb(0 0 0 / 0.72);
+  --shine: rgb(255 226 170 / 0.18);
+  --focus: #fff6d8;
+  --focus-ring: #0d3b8c;
+
+  --font-body: 'Alegreya Sans', system-ui, sans-serif;
+  --font-plate: 'Marcellus', Georgia, serif;
+  --font-label: 'Oleo Script', cursive;
+
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+
+  --chest-w: 224px;
+  --gutter: 28px;
+
+  /* Scans are drawn at about half size so they stay sharp on high-density screens */
+  --tex-wood-v: url('../assets/textures/walnut-v.webp') 0 0 / 760px;
+  --tex-wood-h: url('../assets/textures/walnut-h.webp') 0 0 / 760px;
+  --tex-burl: url('../assets/textures/burl-h.webp') 0 0 / 620px;
+  --tex-linen: url('../assets/textures/linen.webp') 0 0 / 380px;
+  --tex-canvas: url('../assets/textures/canvas.webp') 0 0 / 300px;
+  --tex-velvet: url('../assets/textures/velvet.webp') 0 0 / 220px;
+  --tex-paper: url('../assets/textures/paper.webp') 0 0 / 260px;
+  --tex-card: url('../assets/textures/card.webp') 0 0 / 300px;
+  --tex-leather: url('../assets/textures/leather.webp') 0 0 / 300px;
+  --tex-brushed: url('../assets/textures/brushed.webp') 0 0 / 180px;
+
+  /* A curved, brushed brass face: bright shoulder, dark waist, reflected light below */
+  --brass-face: var(--tex-brushed), linear-gradient(var(--brass-hi), color-mix(in srgb, var(--brass), var(--brass-hi) 45%) 22%, var(--brass) 55%, color-mix(in srgb, var(--brass), var(--brass-lo) 45%) 84%, color-mix(in srgb, var(--brass), var(--brass-hi) 25%));
+  /* A polished round rod, seen side on */
+  --brass-rod: linear-gradient(var(--brass-lo), var(--brass-hi) 24%, #fff6d9 32%, var(--brass-hi) 40%, var(--brass) 62%, var(--brass-lo) 90%, var(--brass));
+  /* Lacquer: a soft window reflection over polished wood */
+  --lacquer: linear-gradient(176deg, rgb(255 236 205 / 0.2), rgb(255 236 205 / 0.05) 34%, transparent 35%, rgb(0 0 0 / 0.16));
+}

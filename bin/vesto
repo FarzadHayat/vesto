@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+/** CLI for Vesto wardrobe library, outfit recommendations, packing collections, and phone sync. */
+import { execFileSync } from 'node:child_process'
+import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { basename, extname, join, resolve } from 'node:path'
+import { loadConfig } from '../server/config.ts'
+import { isDay, today } from '../shared/dates.ts'
+import { nextTrip } from '../shared/trips.ts'
+
+const BASE = process.env.VESTO_URL || 'http://127.0.0.1:4780'
+const DATA = resolve(process.env.VESTO_DATA || join(homedir(), '.local/share/vesto'))
+const PHOTO_EXTENSIONS = new Set(['.heic', '.heif', '.avif', '.jpg', '.jpeg', '.png', '.webp'])
+const isPhoto = (name) => PHOTO_EXTENSIONS.has(extname(name).toLowerCase())
+
+function parseArgs(argv) {
+  const pos = []
+  const flags = {}
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    if (a.startsWith('--')) {
+      const k = a.slice(2)
+      const next = argv[i + 1]
+      if (!next || next.startsWith('--')) {
+        flags[k] = true
+      } else {
+        flags[k] = next
+        i++
+      }
+    } else {
+      pos.push(a)
+    }
+  }
+  return { pos, flags }
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(`${BASE}${path}`, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+  })
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`)
+  return res.json()
+}
+
+/** The import folder. The server reads the same config, so both agree on it. */
+function openInbox() {
+  const { inboxDir } = loadConfig(DATA)
+  mkdirSync(inboxDir, { recursive: true })
+  return inboxDir
+}
+
+async function processInbox() {
+  const { imported, failed } = await api('/api/sync/inbox', { method: 'POST' })
+  console.log(`Added ${imported.length} new item(s).`)
+  for (const { file, error } of failed) console.error(`Skipped ${file}: ${error}`)
+}
+
+/** The trip with this id, or without one the trip under way or coming up next. */
+async function findTrip(id) {
+  if (id) return (await api(`/api/collections/${encodeURIComponent(id)}`)).collection
+  const { collections } = await api('/api/collections')
+  const trip = nextTrip(collections, today())
+  if (!trip) throw new Error('No upcoming trip. Give the id of one, see "vesto collection list".')
+  return trip
+}
+
+const { pos, flags } = parseArgs(process.argv.slice(2))
+const [cmd, sub, arg] = pos
+
+try {
+  if (!cmd || cmd === 'help' || cmd === '--help') {
+    console.log(`Vesto CLI
+  vesto list [--category tops] [--occasion casual] [--q linen] [--json]
+  vesto show <id>
+  vesto recommend [--occasion casual] [--weather hot] [--collection <id>] [--anchor <id>] [--limit 6]
+  vesto collection list
+  vesto collection show [<id>]          (without an id: the next upcoming trip)
+  vesto collection pack <collectionId> <garmentId> [true|false]
+  vesto collection set-items <collectionId> <json-file> [--mode merge|replace]
+  vesto audit [--json]
+  vesto measurements
+  vesto settings
+  vesto import <dir-or-file>
+  vesto sync-phone --since YYYY-MM-DD    (photos taken on an Android phone from that day on)`)
+  } else if (cmd === 'list') {
+    const qs = new URLSearchParams()
+    if (flags.category) qs.set('category', String(flags.category))
+    if (flags.occasion) qs.set('occasion', String(flags.occasion))
+    if (flags.q) qs.set('q', String(flags.q))
+    const { items } = await api(`/api/items?${qs}`)
+    if (flags.json) console.log(JSON.stringify(items, null, 2))
+    else {
+      for (const g of items) {
+        const qty = g.quantity > 1 ? ` x${g.quantity}` : ''
+        console.log(`${g.id.padEnd(34)} ${g.category.padEnd(11)} ${(g.size ?? '-').padEnd(5)} ${g.colorName.padEnd(14)} ${g.condition}${qty}`)
+      }
+      console.log(`\n${items.length} items`)
+    }
+  } else if (cmd === 'show') {
+    const { item } = await api(`/api/items/${sub}`)
+    console.log(JSON.stringify(item, null, 2))
+  } else if (cmd === 'recommend') {
+    const qs = new URLSearchParams({ limit: String(flags.limit || 6) })
+    if (flags.occasion) qs.set('occasion', String(flags.occasion))
+    if (flags.weather) qs.set('weather', String(flags.weather))
+    if (flags.collection) qs.set('collectionId', String(flags.collection))
+    if (flags.anchor) qs.set('anchorItemId', String(flags.anchor))
+    const { recommendations } = await api(`/api/outfits/recommend?${qs}`)
+    if (flags.json) console.log(JSON.stringify(recommendations, null, 2))
+    else {
+      for (const r of recommendations) {
+        console.log(`[${r.score}] ${r.name}  (${r.rationale})`)
+      }
+    }
+  } else if (cmd === 'collection') {
+    if (sub === 'list') {
+      const { collections } = await api('/api/collections')
+      for (const c of collections) {
+        const packed = c.items.filter((i) => i.packed).length
+        console.log(`${c.id.padEnd(18)} ${c.name.padEnd(24)} ${packed}/${c.items.length} packed  ${c.startDate ?? ''}..${c.endDate ?? ''}`)
+      }
+    } else if (sub === 'show') {
+      const [collection, { items }] = await Promise.all([findTrip(arg), api('/api/items')])
+      if (flags.json) console.log(JSON.stringify(collection, null, 2))
+      else {
+        const byId = new Map(items.map((g) => [g.id, g]))
+        console.log(`${collection.name} (${collection.location ?? ''}) ${collection.startDate ?? ''} to ${collection.endDate ?? ''}`)
+        for (const it of collection.items) {
+          const g = byId.get(it.garmentId)
+          const mark = it.packed ? '[x]' : '[ ]'
+          console.log(`  ${mark} ${g ? g.name : it.garmentId}${g && g.quantity > 1 ? ` (x${g.quantity})` : ''}`)
+        }
+        if (collection.gapsNote) console.log(`\nGaps: ${collection.gapsNote}`)
+      }
+    } else if (sub === 'pack') {
+      const colId = arg
+      const gid = pos[3]
+      const packed = pos[4] !== 'false'
+      await api(`/api/collections/${colId}/items`, {
+        method: 'PUT',
+        body: JSON.stringify({ mode: 'merge', items: [{ garmentId: gid, packed, qtyPacked: packed ? 1 : 0 }] }),
+      })
+      console.log(`Updated ${gid} in ${colId} -> packed=${packed}`)
+    } else if (sub === 'set-items') {
+      const colId = arg
+      const items = JSON.parse(readFileSync(pos[3], 'utf8'))
+      const mode = flags.mode === 'replace' ? 'replace' : 'merge'
+      const res = await api(`/api/collections/${colId}/items`, {
+        method: 'PUT',
+        body: JSON.stringify({ mode, items }),
+      })
+      console.log(`Saved ${res.collection.items.length} items to ${colId}`)
+    }
+  } else if (cmd === 'audit') {
+    const { audit } = await api('/api/audit')
+    if (flags.json) console.log(JSON.stringify(audit, null, 2))
+    else {
+      console.log(`Items: ${audit.totalItems} (${audit.totalPieces} pieces) | Marked to clear: ${audit.markedClearCount} (${audit.reductionPercent}%)`)
+      console.log(`Wear candidates: ${audit.wearCandidates.length} | Duplicate groups: ${audit.duplicateGroups.length} | Orphans: ${audit.orphans.length} | Size outliers: ${audit.sizeOutliers.length}`)
+    }
+  } else if (cmd === 'measurements') {
+    console.log(JSON.stringify((await api('/api/measurements')).measurements, null, 2))
+  } else if (cmd === 'settings') {
+    console.log(JSON.stringify((await api('/api/settings')).settings, null, 2))
+  } else if (cmd === 'import') {
+    if (!sub) throw new Error('Give a photo or a folder of photos to import')
+    const target = resolve(sub)
+    const photos = statSync(target).isDirectory() ? readdirSync(target).filter(isPhoto).map((n) => join(target, n)) : [target].filter(isPhoto)
+    const inbox = openInbox()
+    for (const photo of photos) {
+      const copy = join(inbox, basename(photo))
+      if (!existsSync(copy)) copyFileSync(photo, copy, constants.COPYFILE_EXCL)
+    }
+    await processInbox()
+  } else if (cmd === 'sync-phone') {
+    if (!isDay(flags.since)) throw new Error('Say from which day on, for example: vesto sync-phone --since 2026-01-31')
+    const since = new Date(`${flags.since}T00:00:00`).getTime() / 1000
+    const listing = execFileSync('adb', ['shell', "stat -c '%Y %n' /sdcard/DCIM/Camera/* 2>/dev/null || true"], { encoding: 'utf8' })
+    const recent = listing
+      .split('\n')
+      .map((line) => line.trim().match(/^(\d+) (.+)$/))
+      .filter((m) => m && Number(m[1]) >= since && isPhoto(m[2]))
+      .map((m) => m[2])
+
+    const inbox = openInbox()
+    const { items } = await api('/api/items')
+    const archive = join(DATA, 'originals')
+    const known = new Set([
+      ...items.flatMap((g) => g.photos.map((p) => p.file)),
+      ...readdirSync(inbox),
+      ...(existsSync(archive) ? readdirSync(archive) : []),
+    ])
+    const missing = recent.filter((path) => !known.has(basename(path)))
+    for (const path of missing) execFileSync('adb', ['pull', path, join(inbox, basename(path))], { stdio: 'inherit' })
+    console.log(`Copied ${missing.length} new photo(s) from the phone to ${inbox}.`)
+    if (missing.length > 0) await processInbox()
+  } else {
+    throw new Error(`Unknown command: ${cmd}`)
+  }
+} catch (err) {
+  console.error(String(err))
+  process.exit(1)
+}

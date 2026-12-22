@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Makes "See it on me" pictures with your ChatGPT subscription, through the Codex CLI.
+#
+# Set up: install Codex, run `codex login` once, then point imageCommand in config.json at this file (see README.md).
+# Called by Vesto as: codex-picture <prompt> <folder with reference PNGs> <output.png>
+set -euo pipefail
+prompt=$1 refs=$2 output=$3
+
+# A background service often has a short PATH. If Codex is somewhere else, add its folder here.
+export PATH="$HOME/.local/bin:$PATH"
+
+images=$(printf '%s,' "$refs"/*.png)
+exec codex exec --skip-git-repo-check --sandbox workspace-write -i "${images%,}" -- \
+  "Use your built-in image generation tool exactly once, with all attached images as references, following the brief below. Save the result as $output and reply only with that path.
+
+$prompt" </dev/null
