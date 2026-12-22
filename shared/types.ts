@@ -128,6 +128,12 @@ export interface Garment {
   notes: string | null
   favorite: boolean
   wearCount: number
+  /** False while it is only being thought about: tried on, but not in the wardrobe. */
+  owned: boolean
+  /** The page it is sold on. */
+  shopUrl: string | null
+  /** As the shop shows it, currency included. */
+  price: string | null
   createdAt: string
   updatedAt: string
   photos: GarmentPhoto[]
@@ -264,6 +270,20 @@ export interface RenderJob {
 export interface RenderNotice {
   id: string
   message: string
+}
+
+export type GarmentKind = Pick<Garment, 'category' | 'subcategory'>
+
+/** What a shop's page says about something it sells. */
+export interface ShopFind extends Pick<Garment, 'brand' | 'price'> {
+  url: string
+  shop: string
+  name: string | null
+  colorName: string | null
+  /** What it seems to be, going by its name. */
+  kind: GarmentKind | null
+  /** Previews are data: addresses. The url is the shop's own. */
+  pictures: Array<{ url: string; preview: string }>
 }
 
 export interface CatalogResponse {

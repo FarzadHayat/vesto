@@ -1,6 +1,6 @@
 import { isLegwear } from './sizing.ts'
 import { recommendOutfits } from './stylist.ts'
-import type { Garment, OccasionDef, OutfitItemRef, OutfitSlot, Weather } from './types.ts'
+import type { Garment, OccasionDef, OutfitItemRef, OutfitRecommendation, OutfitSlot, RecommendationQuery, Weather } from './types.ts'
 
 /** The same clothes worn the same way always give the same key, whatever order they are listed in. */
 export function lookKey(items: OutfitItemRef[]): string {
@@ -47,16 +47,30 @@ export function putOn(look: OutfitItemRef[], piece: OutfitItemRef): OutfitItemRe
   return [...look.filter((i) => !replaced.includes(i.slot)), piece]
 }
 
+/** Towels and underwear are kept in the wardrobe but not shown on the wearer. */
+export const canTryOn = ({ category }: Pick<Garment, 'category'>) => category !== 'towels' && category !== 'underwear'
+
+/** Looks that all have this piece in them, best first. */
+export function looksWith(
+  piece: Garment,
+  garments: Garment[],
+  query: Omit<RecommendationQuery, 'anchorItemId'>,
+  allowedIds: Set<string> | null,
+  occasions: OccasionDef[],
+): OutfitRecommendation[] {
+  const slot = slotFor(piece)
+  const looks = recommendOutfits(garments, { ...query, anchorItemId: piece.id }, allowedIds, occasions)
+  // Shoes and extras go with a look, they do not make one
+  if (slot === 'footwear' || slot === 'accessory') return looks.map((l) => ({ ...l, items: putOn(l.items, { garmentId: piece.id, slot }) }))
+  return looks.filter((l) => l.items.some((i) => i.garmentId === piece.id))
+}
+
 /** The best full look built around one garment, or just that garment when nothing pairs with it. */
 export function lookAround(garment: Garment, garments: Garment[], occasions: OccasionDef[]): OutfitItemRef[] {
-  const piece = { garmentId: garment.id, slot: slotFor(garment) }
-  // Shoes and extras go with a look, they do not make one
-  const isExtra = piece.slot === 'footwear' || piece.slot === 'accessory'
   const weather: Weather = garment.category === 'outerwear' ? 'cool' : 'hot'
   for (const occasion of garment.occasions) {
-    const [best] = recommendOutfits(garments, { occasion, weather, anchorItemId: garment.id, limit: 1 }, null, occasions)
-    if (best && isExtra) return putOn(best.items, piece)
-    if (best?.items.some((i) => i.garmentId === garment.id)) return best.items
+    const [best] = looksWith(garment, garments, { occasion, weather, limit: 1 }, null, occasions)
+    if (best) return best.items
   }
-  return [piece]
+  return [{ garmentId: garment.id, slot: slotFor(garment) }]
 }

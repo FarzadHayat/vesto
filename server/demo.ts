@@ -14,7 +14,7 @@ export interface DemoFile {
   trip: DemoTrip
 }
 
-export type DemoGarment = Omit<Garment, 'photos' | 'triageStatus' | 'createdAt' | 'updatedAt'> & {
+export type DemoGarment = Omit<Garment, 'photos' | 'triageStatus' | 'owned' | 'shopUrl' | 'price' | 'createdAt' | 'updatedAt'> & {
   photos: Array<{ file: string; thumb: string; role: PhotoRole }>
 }
 

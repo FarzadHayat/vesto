@@ -1,6 +1,6 @@
 # Vesto
 
-Vesto is a wardrobe you host yourself. It keeps your clothes as clean cutout photos, suggests outfits, shows them on your own photo, and plans what to pack for a trip.
+Vesto is a wardrobe you host yourself. It keeps your clothes as clean cutout photos, suggests outfits, shows them on your own photo, lets you try things on before you buy them, and plans what to pack for a trip.
 
 It runs on your own computer or server, for one person. Your photos and data stay in one folder you control.
 
@@ -39,6 +39,16 @@ pnpm start
 Open <http://127.0.0.1:4780>. The data goes to `~/.local/share/vesto`, or to the folder in `VESTO_DATA`.
 
 To keep it running in the background on Linux, see [`examples/vesto.service`](examples/vesto.service).
+
+## Trying things on before you buy
+
+Open **Shop** and add something you are thinking of buying:
+
+- **A photo or screenshot.** On a computer you can also copy a picture and paste it on the page. This works for every shop.
+- **A link.** Vesto reads the name, price and pictures from the shop's page. Many large shops refuse this, and then a screenshot does the job.
+- **The share button on an Android phone.** Install Vesto from the browser menu first (this needs an `https://` address). Then share a picture or link from any app and choose Vesto.
+
+"See it on me" shows it on your photo with clothes you own. What you try on stays out of the wardrobe, the trips and the clear-out until you press **I bought it**.
 
 ## Choosing an AI
 
@@ -87,12 +97,13 @@ A Gemini subscription, or any other tool that can save a picture from a prompt a
 
 ### What is sent, and to whom
 
-Only to the service you chose (and the second one, if it was needed). Nothing is sent to anyone while no AI is chosen.
+Photos and clothes go only to the service you chose (and the second one, if it was needed). They go to nobody while no AI is chosen.
 
 | When | What leaves your machine |
 | --- | --- |
 | A photo is described | That one photo, shrunk to at most 1536 px, with the phone's location and other hidden details removed, plus the list of your occasions. |
 | "See it on me" | Your cutout photo, the cutouts of the pieces in the look, their names, colours and tagged sizes, and your measurements if you entered any. |
+| You look up a shop's link | The shop sees a visit to that page and its pictures from the machine that runs Vesto. No photo of you and no clothes. |
 | A program is set as `imageCommand` | The same pictures, as files, to that program. It also gets the server's whole environment, so use only a program you trust. |
 
 Vesto asks both online services not to keep the request (`store: false`). Check each service's own terms.

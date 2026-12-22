@@ -212,6 +212,7 @@ export function countPartners(piece: Garment, partners: Garment[], { id, rule }:
   return found
 }
 
+/** Only clothes the wearer owns, except the anchor: that can be something still in the shop. */
 export function recommendOutfits(
   garments: Garment[],
   query: RecommendationQuery,
@@ -222,6 +223,7 @@ export function recommendOutfits(
   const rule = occasionRule(occasion, occasions)
   const label = occasionLabel(occasion, occasions)
   const pool = garments.filter((g) => {
+    if (!g.owned) return false
     if (allowedIds && !allowedIds.has(g.id)) return false
     return g.triageStatus !== 'toss' && g.triageStatus !== 'donate'
   })

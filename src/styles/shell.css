@@ -183,8 +183,8 @@
     height: auto;
     overflow: visible;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
     padding: 9px 7px calc(7px + env(safe-area-inset-bottom));
     box-shadow: 0 -2px 0 var(--wood-edge), 0 -8px 16px var(--shade-deep);
   }

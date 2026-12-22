@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { CATEGORY_LABELS, CONDITION_LABELS, TRIAGE_LABELS } from '../lib/labels.ts'
-import { lookAround, slotFor } from '../../shared/looks.ts'
+import { CATEGORY_LABELS, CONDITION_LABELS, shopName, TRIAGE_LABELS } from '../lib/labels.ts'
+import { canTryOn, lookAround, slotFor } from '../../shared/looks.ts'
 import { occasionLabel } from '../../shared/settings.ts'
 import { checkFit } from '../../shared/sizing.ts'
 import { messageOf, sendPhoto } from '../lib/api.ts'
@@ -93,7 +93,8 @@ export function GarmentDrawer() {
       <div className="sheet-head">
         <div>
           <h2>{garment.name}</h2>
-          <p>{[CATEGORY_LABELS[garment.category], garment.colorName, garment.dimensionsCm].filter(Boolean).join(', ')}</p>
+          <p>{[CATEGORY_LABELS[garment.category], garment.colorName, garment.dimensionsCm, garment.price].filter(Boolean).join(', ')}</p>
+          {garment.shopUrl && <a href={garment.shopUrl} target="_blank" rel="noreferrer">Open at {shopName(garment.shopUrl)}</a>}
         </div>
         <button type="button" className="btn" onClick={() => selectGarment(null)}>Close</button>
       </div>
@@ -126,7 +127,7 @@ export function GarmentDrawer() {
           </div>
 
           <div className="row">
-            {garment.category !== 'towels' && garment.category !== 'underwear' && (
+            {canTryOn(garment) && (
               <>
                 <button type="button" className="btn btn-primary" onClick={handleSeeOnMe}>See it on me</button>
                 <button type="button" className="btn" onClick={handlePair}>Pair it myself</button>
@@ -140,11 +141,26 @@ export function GarmentDrawer() {
                 onChange={(v) => setShowOriginal(v === 'original')}
               />
             )}
-            <div className="stepper" role="group" aria-label="Quantity owned">
-              <button type="button" aria-label="One fewer" disabled={garment.quantity <= 1} onClick={() => void updateGarment(garment.id, { quantity: garment.quantity - 1 })}>−</button>
-              <span>Own {garment.quantity}</span>
-              <button type="button" aria-label="One more" onClick={() => void updateGarment(garment.id, { quantity: garment.quantity + 1 })}>+</button>
-            </div>
+            {!garment.owned && (
+              <button
+                type="button"
+                className="btn"
+                onClick={(e) => {
+                  // The button goes away, so focus stays with the sheet
+                  e.currentTarget.closest('dialog')?.focus()
+                  void updateGarment(garment.id, { owned: true }, 'Added to your wardrobe')
+                }}
+              >
+                I bought it
+              </button>
+            )}
+            {garment.owned && (
+              <div className="stepper" role="group" aria-label="Quantity owned">
+                <button type="button" aria-label="One fewer" disabled={garment.quantity <= 1} onClick={() => void updateGarment(garment.id, { quantity: garment.quantity - 1 })}>−</button>
+                <span>Own {garment.quantity}</span>
+                <button type="button" aria-label="One more" onClick={() => void updateGarment(garment.id, { quantity: garment.quantity + 1 })}>+</button>
+              </div>
+            )}
           </div>
 
           {fit && (
@@ -173,19 +189,21 @@ export function GarmentDrawer() {
             <TextField id="g-brand" label="Brand" value={garment.brand ?? ''} onSave={(brand) => void updateGarment(garment.id, { brand: brand || null })} />
             <TextField id="g-size" label="Size" value={garment.size ?? ''} onSave={(size) => void updateGarment(garment.id, { size: size || null })} />
             <TextField id="g-fabric" label="Fabric" value={garment.fabric ?? ''} onSave={(fabric) => void updateGarment(garment.id, { fabric: fabric || null })} />
-            <div>
-              <label className="field-label" htmlFor="g-cond">Condition</label>
-              <select
-                id="g-cond"
-                className="select"
-                value={garment.condition}
-                onChange={(e) => void updateGarment(garment.id, { condition: e.target.value as Condition })}
-              >
-                {Object.entries(CONDITION_LABELS).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
-                ))}
-              </select>
-            </div>
+            {garment.owned && (
+              <div>
+                <label className="field-label" htmlFor="g-cond">Condition</label>
+                <select
+                  id="g-cond"
+                  className="select"
+                  value={garment.condition}
+                  onChange={(e) => void updateGarment(garment.id, { condition: e.target.value as Condition })}
+                >
+                  {Object.entries(CONDITION_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           <div>
@@ -205,41 +223,45 @@ export function GarmentDrawer() {
             </div>
           </div>
 
-          <div>
-            <span id="g-trips" className="field-label">Trips</span>
-            <div className="plates" role="group" aria-labelledby="g-trips">
-              {collections.length === 0 && <AddToTrip garmentIds={[garment.id]} />}
-              {collections.map((col) => {
-                const inCol = col.items.some((i) => i.garmentId === garment.id)
-                return (
-                  <button
-                    key={col.id}
-                    type="button"
-                    className="plate"
-                    aria-pressed={inCol}
-                    onClick={() => (inCol ? void removeFromCollection(col.id, garment.id) : void addToCollection(col.id, [garment.id]))}
-                  >
-                    {col.name}
-                  </button>
-                )
-              })}
+          {garment.owned && (
+            <div>
+              <span id="g-trips" className="field-label">Trips</span>
+              <div className="plates" role="group" aria-labelledby="g-trips">
+                {collections.length === 0 && <AddToTrip garmentIds={[garment.id]} />}
+                {collections.map((col) => {
+                  const inCol = col.items.some((i) => i.garmentId === garment.id)
+                  return (
+                    <button
+                      key={col.id}
+                      type="button"
+                      className="plate"
+                      aria-pressed={inCol}
+                      onClick={() => (inCol ? void removeFromCollection(col.id, garment.id) : void addToCollection(col.id, [garment.id]))}
+                    >
+                      {col.name}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div>
-            <span className="field-label">Clear-out</span>
-            <Switch
-              label="Clear-out"
-              options={(Object.keys(TRIAGE_LABELS) as TriageStatus[]).map((value) => ({ value, label: TRIAGE_LABELS[value] }))}
-              value={garment.triageStatus}
-              onChange={(triageStatus) => void updateGarment(garment.id, { triageStatus })}
-            />
-          </div>
+          {garment.owned && (
+            <div>
+              <span className="field-label">Clear-out</span>
+              <Switch
+                label="Clear-out"
+                options={(Object.keys(TRIAGE_LABELS) as TriageStatus[]).map((value) => ({ value, label: TRIAGE_LABELS[value] }))}
+                value={garment.triageStatus}
+                onChange={(triageStatus) => void updateGarment(garment.id, { triageStatus })}
+              />
+            </div>
+          )}
 
           <TextField id="g-notes" label="Notes" multiline value={garment.notes ?? garment.conditionNote ?? ''} onSave={(notes) => void updateGarment(garment.id, { notes: notes || null })} />
 
           <div className="sheet-foot">
-            <ConfirmButton label="Delete item" question={`Delete ${garment.name} and its photos?`} confirm="Delete for good" onConfirm={() => void deleteGarment(garment.id)} />
+            <ConfirmButton label="Delete item" question={garment.owned ? `Delete ${garment.name} and its photos?` : `Delete ${garment.name} and the photos of you in it?`} confirm="Delete for good" onConfirm={() => void deleteGarment(garment.id)} />
           </div>
       </div>
     </Sheet>

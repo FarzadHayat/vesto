@@ -105,7 +105,7 @@ function Packing({ trip }: { trip: Collection }) {
   }, [trip, garments, occasions])
 
   const inCase = new Set(trip.items.map((i) => i.garmentId))
-  const available = garments.filter((g) => !inCase.has(g.id))
+  const available = garments.filter((g) => g.owned && !inCase.has(g.id))
   const pieces = rows.reduce((sum, r) => sum + r.g.quantity, 0)
   const setPacked = (g: Garment, next: boolean) => void togglePack(trip.id, g.id, next, next ? g.quantity : 0)
 

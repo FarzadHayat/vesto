@@ -17,6 +17,7 @@ import type { DemoFile } from './demo.ts'
 import { UnreadableImageError, type ImageProcessor } from './images/process.ts'
 import { WorkshopStopped } from './images/workshop.ts'
 import { RenderQueue } from './renderQueue.ts'
+import type { Web } from './shop/web.ts'
 
 const repoRoot = resolve(import.meta.dirname, '..')
 const picture = await sharp({ create: { width: 30, height: 40, channels: 4, background: '#33669980' } }).webp().toBuffer()
@@ -65,7 +66,9 @@ function fakeAi(): Ai {
   }
 }
 
-const open = () => createApp({ dataDir: tmp, demoDir: join(tmp, 'demo'), distDir: join(tmp, 'dist'), repoRoot, config: loadConfig(tmp, {}), ai: fakeAi(), images, renders: new RenderQueue({ pause: async () => {} }) })
+const shopWeb: Web = async (url) => ({ url, type: 'image/webp', body: picture })
+
+const open = () => createApp({ web: shopWeb, dataDir: tmp, demoDir: join(tmp, 'demo'), distDir: join(tmp, 'dist'), repoRoot, config: loadConfig(tmp, {}), ai: fakeAi(), images, renders: new RenderQueue({ pause: async () => {} }) })
 
 beforeEach(() => {
   tmp = mkdtempSync(join(tmpdir(), 'vesto-test-'))
@@ -122,6 +125,16 @@ describe('a new install', () => {
 })
 
 describe('an older database', () => {
+  it('counts everything in it as owned', async () => {
+    await addPair()
+    await vesto.close()
+    const raw = new DatabaseSync(join(tmp, 'vesto.sqlite'))
+    for (const column of ['owned', 'shop_url', 'price']) raw.exec(`ALTER TABLE garments DROP COLUMN ${column}`)
+    raw.close()
+    vesto = open()
+    expect((await catalog()).garments).toMatchObject([{ owned: true, shopUrl: null, price: null }, { owned: true }])
+  })
+
   it('keeps its garments and occasions, with nothing to set up', async () => {
     const { item } = (await send<{ item: Garment }>('POST', '/api/items', { name: 'Old shirt', category: 'tops', occasions: ['book-club'] })).data
     await vesto.close()
@@ -434,6 +447,72 @@ describe('photos of the wearer', () => {
     expect(changed.data.outfit).toMatchObject({ name: 'Friday', renderUrl: null })
     expect((await vesto.app.request(outfit.renderUrl!)).status).toBe(404)
     expect((await ask({ items: [items[1]] })).status).toBe(202)
+  })
+})
+
+describe('things not bought yet', () => {
+  const add = async (fields: Record<string, string>) =>
+    (await send<{ item: Garment; described: boolean }>('POST', '/api/shop/items', upload('photo', fields))).data.item
+
+  it('stay out of the wardrobe until they are bought', async () => {
+    ready = false
+    const [, pants] = await addPair()
+    const shirt = await add({ name: 'Blue linen shirt', price: '€79.00', shopUrl: 'https://shop.com/a', size: 'M' })
+    expect(shirt).toMatchObject({ owned: false, category: 'tops', subcategory: 'shirt', price: '€79.00', condition: 'like-new', colorHex: '#336599', colorName: 'Blue' })
+    const names = async (query = '') => (await send<{ items: Garment[] }>('GET', `/api/items${query}`)).data.items.map((g) => g.name)
+    expect(await names()).not.toContain('Blue linen shirt')
+    expect(await names('?shopping=true')).toEqual(['Blue linen shirt'])
+    expect((await catalog()).audit.totalItems).toBe(2)
+
+    const looks = async (query = '') => (await send<{ recommendations: Outfit[] }>('GET', `/api/outfits/recommend${query}`)).data.recommendations.flatMap((r) => r.items.map((i) => i.garmentId))
+    expect(await looks()).not.toContain(shirt.id)
+    expect(await looks(`?anchorItemId=${shirt.id}`)).toEqual([shirt.id, pants.garmentId])
+
+    const { id } = (await send<{ collection: Collection }>('POST', '/api/collections', { name: 'Lake' })).data.collection
+    const pack = async () => (await send<{ collection: Collection }>('PUT', `/api/collections/${id}/items`, { items: [{ garmentId: shirt.id }] })).data.collection.items
+    expect(await pack()).toEqual([])
+    await send('PATCH', `/api/items/${shirt.id}`, { owned: true })
+    expect(await pack()).toHaveLength(1)
+    expect(await names()).toContain('Blue linen shirt')
+  })
+
+  it('keep what the shop says over what AI sees', async () => {
+    describeGarment.mockResolvedValue({ name: 'Blue top', category: 'tops', subcategory: 'polo', brand: null, colorName: 'Blue', fabric: 'linen', condition: 'worn', conditionNote: 'Creased' } as GarmentDescription)
+    expect(await add({ name: 'Rio Polo', brand: 'Rio', colorName: 'Sea' })).toMatchObject({ name: 'Rio Polo', brand: 'Rio', colorName: 'Sea', fabric: 'linen', subcategory: 'polo', condition: 'like-new', conditionNote: null })
+  })
+
+  it('can come from a picture in the shop, and refuse a link that is not one', async () => {
+    ready = false
+    const form = new FormData()
+    form.set('pictureUrl', 'https://shop.com/a.jpg')
+    form.set('category', 'dresses')
+    expect((await send('POST', '/api/shop/items', form)).data).toMatchObject({ item: { category: 'dresses', photos: [{ role: 'front' }] } })
+    form.set('shopUrl', 'javascript:alert(1)')
+    expect((await send('POST', '/api/shop/items', form)).status).toBe(400)
+    form.delete('shopUrl')
+    form.set('pictureUrl', 'http://127.0.0.1/a.jpg')
+    expect((await send('POST', '/api/shop/items', form)).status).toBe(422)
+    expect((await catalog()).garments).toHaveLength(1)
+  })
+
+  it('take the photos of the wearer along when they are removed', async () => {
+    ready = false
+    const [, pants] = await addPair()
+    const shirt = await add({ name: 'Blue shirt' })
+    ready = true
+    await send('PUT', '/api/person/photo', upload())
+    const items = [{ garmentId: shirt.id, slot: 'top' }, pants]
+    await send('POST', '/api/render', { items })
+    expect(makeImage.mock.calls[0][0].prompt).toContain("never the model's face")
+    expect((await catalog()).outfits).toHaveLength(1)
+
+    makeImage.mockImplementation(async () => {
+      await send('DELETE', `/api/items/${shirt.id}`)
+      return picture
+    })
+    expect(await send('POST', '/api/render', { items: [items[0], { ...pants, tucked: true }] })).toMatchObject({ status: 502, data: { error: expect.stringContaining('removed') } })
+    expect((await catalog()).outfits).toEqual([])
+    expect(readdirSync(join(tmp, 'media/renders'))).toEqual([])
   })
 })
 

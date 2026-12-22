@@ -70,8 +70,8 @@ async function startServer() {
   const port = await freePort()
   // Only what it needs, so no AI key from this shell can reach it
   const { PATH } = process.env
-  const env = { PATH, HOME: data, VESTO_DATA: data, VESTO_PORT: String(port), ...(model && { VESTO_MODELS: MODELS }) }
-  const preload = model ? [] : ['--import', join(FAKES, 'preload.mjs')]
+  const env = { PATH, HOME: data, VESTO_DATA: data, VESTO_PORT: String(port), ...(model && { VESTO_MODELS: MODELS, REAL_CUTOUTS: '1' }) }
+  const preload = ['--import', join(FAKES, 'preload.mjs')]
   const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', ...preload, join(ROOT, 'server/main.ts')], { env, stdio: ['ignore', 'pipe', 'pipe'] })
   // Also when the check is stopped halfway
   const cleanUp = () => {
@@ -120,7 +120,7 @@ async function visit(browser, width, name, walk) {
   page.setDefaultTimeout(10_000)
   where = `${name} at ${width}`
   console.log(`\n${where}`)
-  page.on('console', (m) => { if (m.type() === 'error') check(false, `console: ${m.text()}`) })
+  page.on('console', (m) => { if (m.type() === 'error' && !(m.text().includes('422') && m.location().url.endsWith('/api/shop/find'))) check(false, `console: ${m.text()}`) })
   page.on('pageerror', (e) => check(false, `page error: ${e.message}`))
   try {
     await page.goto(server.url)
@@ -301,7 +301,7 @@ async function fromNothing({ page, width, server, button, dialog, look, openTab,
 }
 
 /** Everything else, with the demo wardrobe. */
-async function withDemo({ page, width, button, dialog, look, openTab, toast, focusIs, catalog, imagesLoaded }) {
+async function withDemo({ page, width, server, button, dialog, look, openTab, toast, focusIs, catalog, imagesLoaded }) {
   await button('Look around with a demo wardrobe').click()
   await page.locator('.mirror').waitFor()
   await look('demo-tryon')
@@ -314,6 +314,8 @@ async function withDemo({ page, width, button, dialog, look, openTab, toast, foc
   if (width > 1000) await slideRows(page, imagesLoaded)
   await page.getByRole('group', { name: 'Occasion' }).getByRole('button', { name: 'Beach' }).click()
   await look('demo-tryon-beach', { full: false })
+
+  await shopping({ page, server, button, look, openTab, toast, focusIs, catalog })
 
   // Library
   await openTab('Library')
@@ -412,6 +414,84 @@ async function withDemo({ page, width, button, dialog, look, openTab, toast, foc
   check(left.garments.length + left.outfits.length + left.collections.length === 0 && left.person === null, 'some of the demo is still there')
   await page.keyboard.press('Escape')
   await look('after-demo')
+}
+
+/** From a link, from a screenshot and from the phone's share sheet, then bought or not. */
+async function shopping({ page, server, button, look, openTab, toast, focusIs, catalog }) {
+  const finds = async () => (await catalog()).garments.filter((g) => !g.owned)
+  await openTab('Shop')
+  await look('shop-empty')
+  await page.locator('#shop-link').fill('closed.example.com/shirt')
+  await button('Find it').click()
+  await page.getByText('does not let Vesto open').waitFor()
+  await look('shop-refused')
+
+  await page.locator('#shop-link').fill('https://shop.example.com/striped-shirt')
+  await button('Find it').click()
+  await page.locator('.find-picture').first().waitFor()
+  check((await page.locator('#find-name').inputValue()) === 'Riviera Striped Shirt', 'the name was not read from the page')
+  check((await page.locator('#find-category').inputValue()) === 'tops', 'a shirt was not taken for a top')
+  await page.locator('.find-picture').nth(1).click()
+  await page.locator('#find-size').fill('M')
+  await look('shop-found')
+  await button('See it on me').click()
+  await page.locator('.mirror').waitFor({ timeout: CUTOUT_MS })
+  await toast('Your photo is ready')
+  const [shirt] = await finds()
+  check(shirt?.price === '€79.00' && shirt.size === 'M' && shirt.shopUrl === 'https://shop.example.com/striped-shirt', `the shirt was saved as ${JSON.stringify(shirt)}`)
+  check((await catalog()).outfits[0].items.some((i) => i.garmentId === shirt.id), 'the photo does not show the shirt')
+  await look('shop-on-me')
+
+  // A shared picture, by way of the service worker
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload()
+  await page.waitForFunction(() => navigator.serviceWorker.controller)
+  const shared = (await sharp(join(DEMO, 'indigo-jeans.webp')).flatten({ background: '#fff' }).png().toBuffer()).toString('base64')
+  await page.evaluate((data) => {
+    const form = Object.assign(document.createElement('form'), { method: 'post', action: '/share', enctype: 'multipart/form-data' })
+    const input = Object.assign(document.createElement('input'), { type: 'file', name: 'picture' })
+    const files = new DataTransfer()
+    files.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], 'shot.png', { type: 'image/png' }))
+    input.files = files.files
+    form.append(input)
+    document.body.append(form)
+    form.submit()
+  }, shared)
+  await page.locator('.find-only').waitFor()
+  check(new URL(page.url()).search === '', 'the address still says shared')
+  await button('Just add it').click()
+  await page.getByText('Choose what it is.').waitFor()
+  await focusIs('a missing category', '#find-category')
+  await page.locator('#find-category').selectOption('bottoms')
+  await page.locator('#find-name').fill('Shop jeans')
+  await look('shop-shared')
+  await button('Just add it').click()
+  await page.getByRole('heading', { name: 'Shop jeans' }).waitFor({ timeout: CUTOUT_MS })
+  await look('shop-two')
+  check((await page.locator('.ideas > li').count()) > 1, 'nothing in the wardrobe goes with the jeans')
+
+  await button('Details', { exact: true }).click()
+  await look('shop-drawer')
+  await page.keyboard.press('Escape')
+  await openTab('Library')
+  check((await page.locator('.piece', { hasText: 'Shop jeans' }).count()) === 0, 'the wardrobe shows jeans that were not bought')
+  await openTab('Shop')
+  await button('I bought it').click()
+  await toast('Added to your wardrobe')
+  await focusIs('buying', 'main')
+  await openTab('Library')
+  check((await page.locator('.piece', { hasText: 'Shop jeans' }).count()) === 1, 'the bought jeans are not in the wardrobe')
+
+  await openTab('Shop')
+  await button('Remove', { exact: true }).click()
+  await look('shop-remove', { full: false })
+  await page.locator('.confirm').getByRole('button', { name: 'Remove' }).click()
+  await toast('Removed')
+  // Bought is bought: it would stay when the demo is removed
+  await fetch(`${server.url}/api/items/shop-jeans`, { method: 'DELETE' })
+  await page.reload()
+  const after = await catalog()
+  check((await finds()).length === 0 && !after.outfits.some((o) => o.id.startsWith('look-')), 'the shirt or a photo of it stayed behind')
 }
 
 /** With a mouse: the arrows reach the end of every row, and dragging slides it without pressing what is under it. */
